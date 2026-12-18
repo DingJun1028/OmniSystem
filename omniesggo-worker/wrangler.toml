@@ -8,9 +8,14 @@ STALE_DAYS_THRESHOLD = "30"
 NOCODEBACKEND_API_URL = "https://your-nocodebackend-endpoint"
 NOCODEBACKEND_TABLE_NAME = "omniesggo_master"
 BLUECC_GRAPHQL_URL = "https://api.blue.app/graphql"
-BLUECC_COMPANY_ID = "your-company-id"
-BLUECC_PROJECT_ID = "your-project-id"
-BLUECC_CORE_LIST_ID = "your-core-list-id"
+# Blue database 引擎（2026-12-18 live 建板回讀；以下皆非密鑰識別碼）
+BLUECC_COMPANY_ID = "esgsunshine"
+BLUECC_WORKSPACE_ID = "c3cad616c42914c27a63473a7"
+BLUECC_DATABASE_ID = "c07aogm9af58xxxrleui809b3"
+BLUECC_ROOT_OPTION_ID = "omniesggo-root-20261218"
+BLUECC_CORE_OPTION_ID = "omniesggo-core-20261218"
+BLUECC_PEAK_OPTION_ID = "omniesggo-peak-20261218"
+BLUECC_ENTROPY_OPTION_ID = "omniesggo-entropy-20261218"
 # secrets（勿寫值）：NOCODEBACKEND_API_KEY / BLUECC_TOKEN_ID / BLUECC_TOKEN_SECRET
 [assets]
 directory = "public"
