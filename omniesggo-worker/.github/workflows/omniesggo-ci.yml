@@ -1,0 +1,13 @@
+name: omniesggo-ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci || npm install
+      - run: npm run typecheck
+      - run: npm run test:all
+      # deploy 刻意不自動：需 DingJun 逐項核准 + CLOUDFLARE_API_TOKEN/ACCOUNT_ID secrets

@@ -1,0 +1,15 @@
+import type {OmniRecord} from "./schema";
+export interface Env{NOCODEBACKEND_API_URL?:string;NOCODEBACKEND_TABLE_NAME?:string;NOCODEBACKEND_API_KEY?:string;
+ BLUECC_GRAPHQL_URL?:string;BLUECC_TOKEN_ID?:string;BLUECC_TOKEN_SECRET?:string;BLUECC_COMPANY_ID?:string;BLUECC_PROJECT_ID?:string;BLUECC_CORE_LIST_ID?:string;
+ ENV?:string;STALE_DAYS_THRESHOLD?:string}
+/** Single-table adapter. Without credentials it is an in-memory mock — never calls production. */
+export class NoCodeBackend{
+ private mem=new Map<string,OmniRecord>();
+ constructor(private env:Env){}
+ get table(){return this.env.NOCODEBACKEND_TABLE_NAME??"omniesggo_master"}
+ get live(){return Boolean(this.env.NOCODEBACKEND_API_URL&&this.env.NOCODEBACKEND_API_KEY&&!this.env.NOCODEBACKEND_API_URL.includes("your-"))}
+ async upsert(r:OmniRecord){ if(!this.live){this.mem.set(r.id,r);return{mode:"mock" as const,table:this.table};}
+  const res=await fetch(this.env.NOCODEBACKEND_API_URL!,{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${this.env.NOCODEBACKEND_API_KEY}`},body:JSON.stringify({table:this.table,record:r})});
+  if(!res.ok) throw new Error("nocodebackend "+res.status); return{mode:"live" as const,table:this.table}; }
+ async list(){return [...this.mem.values()];}
+}

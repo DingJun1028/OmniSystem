@@ -1,0 +1,16 @@
+name = "omniesggo-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-18"
+# 原型：未部署。以下皆 placeholder，真值/金鑰逐項核准後以 wrangler secret / vars 設定，勿填入 repo。
+[vars]
+ENV = "prototype"
+STALE_DAYS_THRESHOLD = "30"
+NOCODEBACKEND_API_URL = "https://your-nocodebackend-endpoint"
+NOCODEBACKEND_TABLE_NAME = "omniesggo_master"
+BLUECC_GRAPHQL_URL = "https://api.blue.cc/graphql"
+BLUECC_COMPANY_ID = "your-company-id"
+BLUECC_PROJECT_ID = "your-project-id"
+BLUECC_CORE_LIST_ID = "your-core-list-id"
+# secrets（勿寫值）：NOCODEBACKEND_API_KEY / BLUECC_TOKEN_ID / BLUECC_TOKEN_SECRET
+[triggers]
+crons = ["0 */6 * * *"]
