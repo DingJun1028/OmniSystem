@@ -16,6 +16,8 @@ BLUECC_ROOT_OPTION_ID = "omniesggo-root-20261218"
 BLUECC_CORE_OPTION_ID = "omniesggo-core-20261218"
 BLUECC_PEAK_OPTION_ID = "omniesggo-peak-20261218"
 BLUECC_ENTROPY_OPTION_ID = "omniesggo-entropy-20261218"
+# Cron 推卡預設停用；手動驗證通過後另核准改 "on"
+BLUECC_CRON_PUSH = "off"
 # secrets（勿寫值）：NOCODEBACKEND_API_KEY / BLUECC_TOKEN_ID / BLUECC_TOKEN_SECRET
 [assets]
 directory = "public"

@@ -130,6 +130,8 @@ export default{
  },
  async scheduled(_e:unknown,env:Env){
   const r=await runIntelCron(env);
+  // Cron 推卡預設停用（DingJun 2026-12-18 裁決）：僅 BLUECC_CRON_PUSH="on" 明示啟用才自動建卡
+  if(env.BLUECC_CRON_PUSH!=="on")return;
   for(const i of r.high.slice(0,10))await new BlueCc(env).pushCard("CORE",i.title);
  }
 };
