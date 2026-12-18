@@ -9,4 +9,6 @@ CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "${BASE_URL}/api/intel/sca
 test "$CODE" = 201 -o "$CODE" = 200; echo "[4/6] intel OK ($CODE)"
 curl -s "${BASE_URL}/api/intel/hot?limit=5" | grep -q '"mode"'; echo "[5/6] intel/hot OK"
 curl -s "${BASE_URL}/api/intel/company?q=example.com" | grep -q '"past_events"'; echo "[6/6] intel/company OK"
+curl -s "${BASE_URL}/api/skillbook" | grep -q 'intel-radar'; echo "[7/8] skillbook OK"
+curl -s "${BASE_URL}/api/cold-start" | grep -q '"mode"'; echo "[8/8] cold-start OK"
 echo "smoke PASS"
