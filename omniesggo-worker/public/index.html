@@ -1,4 +1,33 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#1e4e5f"><title>控制台 & OCR｜Omniesggo</title><style>body{font-family:system-ui;background:#08181f;color:#e8f4f6;margin:0;padding:16px} .card{background:rgba(30,78,95,.45);backdrop-filter:blur(14px);border:1px solid #2C7A7B;border-radius:16px;padding:16px;margin:12px 0} a{color:#7fd1c8} nav{display:flex;gap:12px;flex-wrap:wrap} @media(max-width:640px){nav{position:fixed;bottom:0;left:0;right:0;background:#1E4E5F;padding:12px;justify-content:space-around}body{padding-bottom:72px}}</style></head>
-<body><h1>控制台 & OCR</h1><div class="card">OCR 拖曳上傳（原型：不外送）<input type="file" aria-label="OCR file"></div><div class="card" id="health">health…</div><script>fetch("/health").then(r=>r.json()).then(j=>health.textContent=JSON.stringify(j)).catch(()=>health.textContent="offline")</script><nav><a href="./index.html">控制台</a><a href="./intel_radar.html">商情雷達</a><a href="./report_preview.html">報告書</a></nav>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script></body></html>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg"><meta name="theme-color" content="#1e4e5f">
+<title>控制台 & OCR｜Omniesggo 萬能永續系統</title><style>body{font-family:system-ui;background:#08181f;color:#e8f4f6;margin:0;padding:16px;max-width:960px;margin-inline:auto}
+.card{background:rgba(30,78,95,.45);backdrop-filter:blur(14px);border:1px solid #2C7A7B;border-radius:16px;padding:16px;margin:12px 0}
+a{color:#7fd1c8}nav{display:flex;gap:12px;flex-wrap:wrap}input,button,textarea,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #2C7A7B}
+input,textarea{background:#0d2733;color:#e8f4f6;width:100%;box-sizing:border-box}button{background:#2C7A7B;color:#fff;cursor:pointer}
+.badge{border:1px solid #B7791F;color:#e8c87a;border-radius:99px;padding:1px 8px;font-size:.8em}small{color:#9fc6cc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}pre{white-space:pre-wrap;word-break:break-word}
+@media(max-width:640px){nav{position:fixed;bottom:0;left:0;right:0;background:#1E4E5F;padding:12px;justify-content:space-around}body{padding-bottom:72px}}
+@media print{nav,button{display:none}body{background:#fff;color:#111}.card{border-color:#999;background:#fff}}</style></head><body>
+<h1>Omniesggo 萬能永續系統</h1><p><small>三核心 Blue 看板＋SSOT＋Worker｜5T 真善美信通｜mock/live 明標，未部署 production</small></p>
+<div class="grid"><div class="card"><h2>系統健康</h2><div id="health">載入中…</div></div>
+<div class="card"><h2>看板四欄</h2><div id="board">ROOT / CORE / PEAK / ENTROPY</div></div>
+<div class="card"><h2>冷啟動</h2><div id="cold">檢查中…</div></div></div>
+<div class="card"><h2>OCR 文字萃取（不外送影像）</h2>
+<textarea id="ocrText" rows="4" placeholder="貼上辨識文字或拖曳 .txt 檔至此，如：2026-12-18 金額 NT$ 12,000 用電 3,400 kWh"></textarea>
+<button id="ocrBtn">萃取欄位</button><pre id="ocrOut"></pre></div>
+<div class="card"><h2>漂綠宣稱檢核</h2><input id="claim" placeholder="輸入宣稱，如：我們已達成零碳">
+<button id="shieldBtn">檢核佐證</button><pre id="shieldOut"></pre></div>
+<div class="card"><h2>離線佇列</h2><div id="queue">IndexedDB 佇列就緒</div></div>
+
+<nav><a href="./index.html">控制台</a><a href="./intel_radar.html">商情雷達</a><a href="./report_preview.html">報告書</a></nav>
+<script>
+const j=async(u,o)=>{const r=await fetch(u,o);return r.json()};
+j('/health').then(h=>health.innerHTML=`<span class="badge">${h.mode}</span> ${h.system} v${h.version}<br><small>矩陣 ${h.matrix} 端點・紀錄 ${h.records}</small>`).catch(()=>health.textContent='offline（PWA 快取）');
+j('/api/peak/board').then(b=>board.innerHTML=Object.entries(b.counts).map(([k,v])=>`${k}：${v}`).join('・')+`<br><small>${b.mode}</small>`).catch(()=>{});
+j('/api/cold-start').then(c=>cold.innerHTML=`<span class="badge">${c.mode}</span><br><small>${c.note}</small>`).catch(()=>{});
+ocrBtn.onclick=async()=>{ocrOut.textContent=JSON.stringify(await j('/api/ocr',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:ocrText.value})}),null,2)};
+ocrText.ondragover=e=>e.preventDefault();ocrText.ondrop=async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)ocrText.value=await f.text()};
+shieldBtn.onclick=async()=>{shieldOut.textContent=JSON.stringify(await j('/api/greenwashing/check?text='+encodeURIComponent(claim.value)),null,2)};
+import('./offline_queue.js').then(async q=>{queue.textContent='待同步 '+await q.count()+' 筆（斷網暫存、連線後 flush）'}).catch(()=>{});
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script></body></html>

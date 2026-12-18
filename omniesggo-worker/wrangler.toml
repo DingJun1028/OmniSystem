@@ -7,11 +7,13 @@ ENV = "prototype"
 STALE_DAYS_THRESHOLD = "30"
 NOCODEBACKEND_API_URL = "https://your-nocodebackend-endpoint"
 NOCODEBACKEND_TABLE_NAME = "omniesggo_master"
-BLUECC_GRAPHQL_URL = "https://api.blue.cc/graphql"
+BLUECC_GRAPHQL_URL = "https://api.blue.app/graphql"
 BLUECC_COMPANY_ID = "your-company-id"
 BLUECC_PROJECT_ID = "your-project-id"
 BLUECC_CORE_LIST_ID = "your-core-list-id"
 # secrets（勿寫值）：NOCODEBACKEND_API_KEY / BLUECC_TOKEN_ID / BLUECC_TOKEN_SECRET
+[assets]
+directory = "public"
 [triggers]
 crons = ["0 */6 * * *"]
 # 商情自動抓取：預設 live 抓公開 RSS（免金鑰）；INTEL_MODE="mock" 改示範資料

@@ -12,4 +12,8 @@ export function openApi(){const paths:Record<string,unknown>={};
   ["/api/report/gri","P0-GRI","GRI 覆蓋/readiness/優先缺口"],["/api/ssot/verify","P0-SSOT-verify","SSOT hash chain 驗證"],
   ["/api/audit/capsule","P0-capsule","離線稽核膠囊匯出（遮蔽密鑰）"],["/api/sync/merge","P0-sync-reconcile","Merkle 雙向對帳 dry-run"]] as const)
   paths[path]={post:{operationId:op,summary:sum,responses:{"200":{description:"OK"}}}};
- return{openapi:"3.1.0",info:{title:"Omniesggo Worker",version:"0.2.0"},paths};}
+ for(const [path,op,sum] of [["/health","health","健康檢查"],["/api/badge.svg","badge","ESG 徽章"],
+  ["/api/intel/scan","API-INT-23-scan","商情評分封裝"],["/api/roi/scenarios","roi","ROI 情境試算"],
+  ["/api/audit/capsule/verify","capsule-verify","膠囊驗證"]] as const)
+  paths[path]={get:{operationId:op,summary:sum,responses:{"200":{description:"OK"}}}};
+ return{openapi:"3.1.0",info:{title:"Omniesggo Worker",version:"1.0.0"},paths};}

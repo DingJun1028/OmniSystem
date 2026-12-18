@@ -1,4 +1,5 @@
-const CACHE_NAME='omniesggo-saas-v1';const STATIC_ASSETS=['./index.html','./intel_radar.html','./report_preview.html','./offline_queue.js'];
+const CACHE_NAME='omniesggo-saas-v2';
+const STATIC_ASSETS=['./index.html','./intel_radar.html','./report_preview.html','./offline_queue.js','./manifest.json','./icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(STATIC_ASSETS)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);

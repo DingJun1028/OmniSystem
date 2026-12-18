@@ -1,11 +1,11 @@
 {
  "name": "omniesggo-worker",
- "version": "0.2.0",
+ "version": "1.0.0",
  "private": true,
  "type": "module",
  "scripts": {
   "typecheck": "tsc --noEmit",
-  "test": "tsx tests/e2e_self_check.ts && tsx tests/bluecc_mock.test.ts && tsx tests/intel.test.ts && tsx tests/p0_canon.test.ts && tsx tests/p0_deep.test.ts",
+  "test": "tsx tests/e2e_self_check.ts && tsx tests/bluecc_mock.test.ts && tsx tests/intel.test.ts && tsx tests/p0_canon.test.ts && tsx tests/p0_deep.test.ts && tsx tests/complete.test.ts",
   "test:all": "npm run test",
   "dev": "wrangler dev",
   "deploy": "wrangler deploy"
