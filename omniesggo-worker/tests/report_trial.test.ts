@@ -5,6 +5,7 @@ ok(t.quota_words===30000&&TRIAL_QUOTA_WORDS===30000,"quota 30000");
 ok(t.quota_total===30000,"配額加總精確 30000");
 ok(t.sections.length===8,"GRI 8 揭露");
 ok(t.produced_words===0&&t.status==="skeleton","骨架未產出明標");
+ok(t.deployment==="deployed_prototype"&&t.endpoint==="/api/report/trial","試產本體已部署 prototype 明標");
 ok(t.sections.every(s=>s.quota_words>0&&s.outline.length===4&&s.evidence_needed&&s.acceptance),"每節配額/大綱/佐證/驗收齊");
 ok(t.sections[4].quota_words>t.sections[7].quota_words,"權重高者配額高（GRI 305>GRI 404）");
 console.log(`report_trial ${n} assertions PASS`);
@@ -21,17 +22,18 @@ ok(s.code==="GRI 3"&&s.quota_words===4800,"第二章 GRI 3 配額 4800");
 ok(s.subsections.length===3&&s.subsections.reduce((a,x)=>a+x.quota_words,0)===4800,"三小節配額加總精確");
 ok(s.validation_pass&&s.checks.every(c=>c.ok),"第二章骨架驗收檢核全過");
 ok(s.produced_words===0&&s.skeleton_words>0&&s.subsections.every(x=>x.draft_skeleton.includes("【待補")),"第二章骨架佔位明標、未宣稱產出");
-ok(s.deployment==="gate_ready_not_deployed"&&s.endpoint==="/api/report/trial/second-chapter","部署門前備妥、未部署明標");
+ok(s.deployment==="deployed_prototype"&&s.endpoint==="/api/report/trial/second-chapter","已部署 prototype 明標");
 console.log(`report_trial_second_chapter ${n} assertions PASS (cumulative)`);
 import {reportTrialAllChapters,reportTrialChapter} from "../src/report_trial_30k";
 const all=reportTrialAllChapters();
 ok(all.chapters.length===8&&all.quota_total===30000,"8章配額加總精確30000");
 ok(all.validation_pass&&all.checks.every(c=>c.ok),"全8章驗收檢核全過");
 ok(all.produced_words===0&&all.skeleton_words>0,"骨架佔位、未宣稱產出");
+ok(all.deployment==="deployed_prototype"&&all.endpoint==="/api/report/trial/chapters","全8章已部署 prototype 明標");
 ok(all.chapters.map(c=>c.quota_words).join(",")==="4200,4800,3000,3600,5400,3600,2400,3000","各章配額依權重");
 for(let i=2;i<8;i++){const c=reportTrialChapter(i);
  ok(c.validation_pass&&c.subsections.reduce((a,x)=>a+x.quota_words,0)===c.quota_words,`第${i+1}章小節配額加總精確`);
- ok(c.deployment==="gate_ready_not_deployed"&&c.endpoint===`/api/report/trial/chapter/${i+1}`,`第${i+1}章門前未部署明標`);}
+ ok(c.deployment==="deployed_prototype"&&c.endpoint===`/api/report/trial/chapter/${i+1}`,`第${i+1}章已部署 prototype 明標`);}
 console.log(`report_trial_all_chapters ${n} assertions PASS (cumulative)`);
 import {reportExemplarLayout,EXEMPLAR_NAMES} from "../src/exemplar_layout";
 const ex=reportExemplarLayout();

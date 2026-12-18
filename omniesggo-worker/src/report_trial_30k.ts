@@ -25,7 +25,7 @@ export function reportTrial30k(records:GriRecord[]=[]){
   exemplar_layout:exemplarLayoutForChapter(i),
  }));
  return{status:"skeleton",quota_words:TRIAL_QUOTA_WORDS,produced_words:0,
-  note:"3 萬字試產骨架，非已產出；驗收後再擴至 28 萬字藍圖",
+  note:"3 萬字試產骨架，非已產出；驗收後再擴至 28 萬字藍圖",deployment:"deployed_prototype",endpoint:"/api/report/trial",
   sections,quota_total:sections.reduce((a,s)=>a+s.quota_words,0),
   gri_readiness:gri.readiness,gri_coverage:gri.coverage,priority_gaps:gri.priority_gaps,
   pipeline:["佐證入帳（SSOT hash chain）","GRI 缺口補齊","逐節生成草稿","5T+漂綠檢核","人工複核定版"]};
@@ -65,13 +65,13 @@ export function reportTrialFirstChapter(records:GriRecord[]=[]){
  ];
  return{status:"first_chapter_skeleton",code:chapter.code,title:chapter.title,chapter:chapter.chapter,
   quota_words:chapter.quota_words,produced_words:0,skeleton_words,
-  note:"首章骨架驗證用；佐證入帳後逐節生成，缺佐證處維持待補",deployment:"gate_ready_not_deployed",endpoint:"/api/report/trial/first-chapter",
+  note:"首章骨架驗證用；佐證入帳後逐節生成，缺佐證處維持待補",deployment:"deployed_prototype",endpoint:"/api/report/trial/first-chapter",
   subsections,checks,validation_pass:checks.every(c=>c.ok),exemplar_layout:exemplarLayoutForChapter(0),
   gri_readiness:trial.gri_readiness,priority_gaps:trial.priority_gaps};
 }
 
 // 第二章產出骨架：GRI 3 重大主題（策略章，試產配額 16% = 4,800 字）。
-// 僅骨架佔位，重大主題清單與評估結果一律，不捏造；部署端點備妥門前、未部署。
+// 僅骨架佔位，重大主題清單與評估結果一律，不捏造；端點已部署 prototype（2026-12-18 16:42 台北，DingJun 核准手動部署）。
 export const SECOND_CHAPTER_SUBSECTIONS=[
 {code:"GRI 3-1",title:"決定重大主題的流程",weight:35,evidence_needed:"重大性評估方法/衝擊鑑別紀錄/利害關係人與專家參與紀錄/門檻設定依據",
 prompts:["衝擊鑑別與優先排序流程","利害關係人與專家參與方式","門檻與驗證機制"]},
@@ -99,13 +99,13 @@ const checks=[
 ];
 return{status:"second_chapter_skeleton",code:chapter.code,title:chapter.title,chapter:chapter.chapter,
 quota_words:chapter.quota_words,produced_words:0,skeleton_words,
-note:"第二章骨架驗證用；端點本機備妥、未部署，佐證入帳後逐節生成",
-deployment:"gate_ready_not_deployed",endpoint:"/api/report/trial/second-chapter",
+note:"第二章骨架驗證用；端點已部署 prototype，佐證入帳後逐節生成",
+deployment:"deployed_prototype",endpoint:"/api/report/trial/second-chapter",
 subsections,checks,validation_pass:checks.every(c=>c.ok),exemplar_layout:exemplarLayoutForChapter(1),
 gri_readiness:trial.gri_readiness,priority_gaps:trial.priority_gaps};
 }
 
-// 其餘六章骨架（第3–8章）：同首二章規則，事實全【待補】、produced_words=0、端點門前未部署。
+// 其餘六章骨架（第3–8章）：同首二章規則，事實全【待補】、produced_words=0、端點已部署 prototype。
 export const REMAINING_CHAPTERS=[
 {index:2,subsections:[
  {code:"GRI 201-1",title:"直接經濟價值之產生與分配",weight:50,evidence_needed:"經查核財務報表/營收與分配明細/社區投資紀錄",prompts:["直接經濟價值產生","經濟價值分配與留存"]},
@@ -152,8 +152,8 @@ export function reportTrialChapter(idx:number,records:GriRecord[]=[]){
   {id:"no_fabrication",ok:trial.produced_words===0,detail:"produced_words=0，骨架非已產出全文"}];
  return{status:`${ORDINAL[idx]}_chapter_skeleton`,code:chapter.code,title:chapter.title,chapter:chapter.chapter,
   quota_words:chapter.quota_words,produced_words:0,skeleton_words,
-  note:`第${idx+1}章骨架驗證用；端點本機備妥、未部署，佐證入帳後逐節生成`,
-  deployment:"gate_ready_not_deployed",endpoint:`/api/report/trial/chapter/${idx+1}`,
+  note:`第${idx+1}章骨架驗證用；端點已部署 prototype，佐證入帳後逐節生成`,
+  deployment:"deployed_prototype",endpoint:`/api/report/trial/chapter/${idx+1}`,
   subsections,checks,validation_pass:checks.every(c=>c.ok),exemplar_layout:exemplarLayoutForChapter(idx),
   gri_readiness:trial.gri_readiness,priority_gaps:trial.priority_gaps};
 }
@@ -170,7 +170,7 @@ export function reportTrialAllChapters(records:GriRecord[]=[]){
  return{status:"all_chapters_skeleton",quota_words:TRIAL_QUOTA_WORDS,quota_total,produced_words:0,
   skeleton_words:chapters.reduce((a,c)=>a+c.skeleton_words,0),
   note:"3萬字試產8章骨架補齊；佐證入帳後逐節生成，驗收後再擴28萬",
-  deployment:"gate_ready_not_deployed",endpoint:"/api/report/trial/chapters",
+  deployment:"deployed_prototype",endpoint:"/api/report/trial/chapters",
   chapters:chapters.map(c=>({code:c.code,title:c.title,chapter:c.chapter,quota_words:c.quota_words,
    subsections:c.subsections.map(s=>({code:s.code,title:s.title,quota_words:s.quota_words,evidence_needed:s.evidence_needed})),
    skeleton_words:c.skeleton_words,validation_pass:c.validation_pass,exemplar_layout:c.exemplar_layout})),

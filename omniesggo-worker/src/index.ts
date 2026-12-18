@@ -61,7 +61,7 @@ export default{
    if(p==="/api/report/trial")return json(reportTrial30k(m==="POST"?(await body(req)).records??[]:[]));
    if(p==="/api/report/trial/first-chapter")return json(reportTrialFirstChapter(m==="POST"?(await body(req)).records??[]:[]));
    if(p==="/api/report/trial/second-chapter")return json(reportTrialSecondChapter(m==="POST"?(await body(req)).records??[]:[]));
-   if(p==="/api/report/trial/exemplar-layout")return json({...reportExemplarLayout(),deployment:"gate_ready_not_deployed",endpoint:"/api/report/trial/exemplar-layout"});
+   if(p==="/api/report/trial/exemplar-layout")return json({...reportExemplarLayout(),deployment:"deployed_prototype",endpoint:"/api/report/trial/exemplar-layout"});
    if(p==="/api/report/trial/chapters")return json(reportTrialAllChapters(m==="POST"?(await body(req)).records??[]:[]));
    const chm=p.match(/^\/api\/report\/trial\/chapter\/([1-8])$/);if(chm)return json(reportTrialChapter(Number(chm[1])-1,m==="POST"?(await body(req)).records??[]:[]));
    if(p==="/api/ssot/verify"&&m==="POST")return json(await verifySsotChain((await body(req)).records??[] as SsotRecord[]));
