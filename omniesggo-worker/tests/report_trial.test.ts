@@ -1,0 +1,10 @@
+import {reportTrial30k,TRIAL_QUOTA_WORDS} from "../src/report_trial_30k";
+let n=0;const ok=(c:unknown,m:string)=>{if(!c)throw new Error(m);n++;};
+const t=reportTrial30k();
+ok(t.quota_words===30000&&TRIAL_QUOTA_WORDS===30000,"quota 30000");
+ok(t.quota_total===30000,"配額加總精確 30000");
+ok(t.sections.length===8,"GRI 8 揭露");
+ok(t.produced_words===0&&t.status==="skeleton","骨架未產出明標");
+ok(t.sections.every(s=>s.quota_words>0&&s.outline.length===4&&s.evidence_needed&&s.acceptance),"每節配額/大綱/佐證/驗收齊");
+ok(t.sections[4].quota_words>t.sections[7].quota_words,"權重高者配額高（GRI 305>GRI 404）");
+console.log(`report_trial ${n} assertions PASS`);

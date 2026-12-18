@@ -5,7 +5,7 @@
  "type": "module",
  "scripts": {
   "typecheck": "tsc --noEmit",
-  "test": "tsx tests/e2e_self_check.ts && tsx tests/bluecc_mock.test.ts && tsx tests/intel.test.ts && tsx tests/p0_canon.test.ts && tsx tests/p0_deep.test.ts && tsx tests/complete.test.ts",
+  "test": "tsx tests/e2e_self_check.ts && tsx tests/bluecc_mock.test.ts && tsx tests/intel.test.ts && tsx tests/p0_canon.test.ts && tsx tests/p0_deep.test.ts && tsx tests/complete.test.ts && tsx tests/report_trial.test.ts",
   "test:all": "npm run test",
   "dev": "wrangler dev",
   "deploy": "wrangler deploy"
