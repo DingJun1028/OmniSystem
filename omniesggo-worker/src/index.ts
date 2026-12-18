@@ -11,6 +11,11 @@ import {NoCodeBackend,type Env} from "./nocodebackend";
 import {BlueCc} from "./bluecc";
 import {entropyScan} from "./entropy";
 import {reportBlueprint} from "./report_generator";
+import {FIVE_T_CANON,FOUR_CAN_ONE_CANNOT,fiveTCheck} from "./five_t_canon";
+import {griReport,type GriRecord} from "./gri_engine";
+import {verifySsotChain,type SsotRecord} from "./supabase_ssot";
+import {auditCapsule,verifyCapsule,type AuditCapsule} from "./audit_capsule";
+import {reconcile,type SyncRecord} from "./sync_engine";
 import {Value} from "@sinclair/typebox/value";
 const cors={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type,authorization"};
 const json=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{"content-type":"application/json",...cors}});
@@ -24,6 +29,19 @@ export default{
    if(u.pathname==="/api/openapi.json") return json(openApi());
    if(u.pathname==="/api/badge.svg") return new Response(badgeSvg(Number(u.searchParams.get("score")??0),u.searchParams.get("root")??""),{headers:{"content-type":"image/svg+xml",...cors}});
    if(u.pathname==="/api/report/blueprint") return json(reportBlueprint());
+   if(u.pathname==="/api/5t/canon") return json({canon:FIVE_T_CANON,four_can_one_cannot:FOUR_CAN_ONE_CANNOT});
+   if(u.pathname==="/api/5t/check"&&req.method==="POST") return json(fiveTCheck(await req.json()));
+   if(u.pathname==="/api/report/gri"&&req.method==="POST"){
+     const b=await req.json() as {records?:GriRecord[]}; return json(griReport(b.records??[]));}
+   if(u.pathname==="/api/ssot/verify"&&req.method==="POST"){
+     const b=await req.json() as {records?:SsotRecord[]}; return json(await verifySsotChain(b.records??[]));}
+   if(u.pathname==="/api/audit/capsule"&&req.method==="POST"){
+     const b=await req.json() as {records?:SsotRecord[]}; return json(await auditCapsule(b.records??[]),201);}
+   if(u.pathname==="/api/audit/capsule/verify"&&req.method==="POST"){
+     return json(await verifyCapsule(await req.json() as AuditCapsule));}
+   if(u.pathname==="/api/sync/merge"&&req.method==="POST"){
+     const b=await req.json() as {local?:SyncRecord[];remote?:SyncRecord[]};
+     return json(await reconcile(b.local??[],b.remote??[]));}
    // API-INT-23 子端點：自動抓取熱門 ESG 新聞/法規（公開 RSS，live/mock 明標）
    if(u.pathname==="/api/intel/hot"&&req.method==="GET")
      return json(await fetchHotIntel(env,{category:u.searchParams.get("category")??undefined,
