@@ -33,3 +33,12 @@ for(let i=2;i<8;i++){const c=reportTrialChapter(i);
  ok(c.validation_pass&&c.subsections.reduce((a,x)=>a+x.quota_words,0)===c.quota_words,`第${i+1}章小節配額加總精確`);
  ok(c.deployment==="gate_ready_not_deployed"&&c.endpoint===`/api/report/trial/chapter/${i+1}`,`第${i+1}章門前未部署明標`);}
 console.log(`report_trial_all_chapters ${n} assertions PASS (cumulative)`);
+import {reportExemplarLayout,EXEMPLAR_NAMES} from "../src/exemplar_layout";
+const ex=reportExemplarLayout();
+ok(ex.validation_pass&&ex.checks.every(c=>c.ok),"楷模版型檢核全過");
+ok(ex.exemplar_count===17&&EXEMPLAR_NAMES.length===17,"台灣10+美國5+2=17家全涵蓋");
+ok(ex.layout_only&&!ex.data_transfer,"僅版型不移數據明標");
+ok(ex.chapters.length===8&&ex.chapters.every(c=>c.patterns.length>=3),"8章版型對照齊");
+ok(ex.chapters.flatMap(c=>c.patterns).every(x=>!/[0-9%％]/.test(x.pattern)&&x.slots.every(s=>s.includes("【待補"))),"版型無楷模數值、槽位全待補");
+ok(all.chapters.every(c=>c.exemplar_layout.layout_only&&!c.exemplar_layout.data_transfer),"試產8章已嵌入版型對照");
+console.log(`report_trial_exemplar_layout ${n} assertions PASS (cumulative)`);

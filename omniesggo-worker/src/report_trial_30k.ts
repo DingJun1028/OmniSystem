@@ -1,6 +1,7 @@
 // 3 萬字試產骨架（DingJun 裁決 2026-12-18：先 3 萬字試產再擴至 28 萬）。
 // 僅配額/大綱/佐證需求/驗收骨架，produced_words=0，非已產出全文，不捏造企業數據。
 import {GRI_DISCLOSURES,griReport,type GriRecord} from "./gri_engine";
+import {exemplarLayoutForChapter} from "./exemplar_layout";
 export const TRIAL_QUOTA_WORDS=30000;
 // 最大餘數法：依 GRI 權重分配，配額加總精確 = 30000
 function allocate(total:number,weights:readonly number[]):number[]{
@@ -21,6 +22,7 @@ export function reportTrial30k(records:GriRecord[]=[]){
   evidence_needed:d.action,
   generation:"以佐證紀錄為唯一來源生成，缺佐證處明標「待補」，禁止捏造數據",
   acceptance:"字數達配額±10%、每項數據附來源、5T 檢核通過、漂綠檢核無高風險",
+  exemplar_layout:exemplarLayoutForChapter(i),
  }));
  return{status:"skeleton",quota_words:TRIAL_QUOTA_WORDS,produced_words:0,
   note:"3 萬字試產骨架，非已產出；驗收後再擴至 28 萬字藍圖",
@@ -64,7 +66,7 @@ export function reportTrialFirstChapter(records:GriRecord[]=[]){
  return{status:"first_chapter_skeleton",code:chapter.code,title:chapter.title,chapter:chapter.chapter,
   quota_words:chapter.quota_words,produced_words:0,skeleton_words,
   note:"首章骨架驗證用；佐證入帳後逐節生成，缺佐證處維持待補",deployment:"gate_ready_not_deployed",endpoint:"/api/report/trial/first-chapter",
-  subsections,checks,validation_pass:checks.every(c=>c.ok),
+  subsections,checks,validation_pass:checks.every(c=>c.ok),exemplar_layout:exemplarLayoutForChapter(0),
   gri_readiness:trial.gri_readiness,priority_gaps:trial.priority_gaps};
 }
 
@@ -99,7 +101,7 @@ return{status:"second_chapter_skeleton",code:chapter.code,title:chapter.title,ch
 quota_words:chapter.quota_words,produced_words:0,skeleton_words,
 note:"第二章骨架驗證用；端點本機備妥、未部署，佐證入帳後逐節生成",
 deployment:"gate_ready_not_deployed",endpoint:"/api/report/trial/second-chapter",
-subsections,checks,validation_pass:checks.every(c=>c.ok),
+subsections,checks,validation_pass:checks.every(c=>c.ok),exemplar_layout:exemplarLayoutForChapter(1),
 gri_readiness:trial.gri_readiness,priority_gaps:trial.priority_gaps};
 }
 
@@ -152,7 +154,7 @@ export function reportTrialChapter(idx:number,records:GriRecord[]=[]){
   quota_words:chapter.quota_words,produced_words:0,skeleton_words,
   note:`第${idx+1}章骨架驗證用；端點本機備妥、未部署，佐證入帳後逐節生成`,
   deployment:"gate_ready_not_deployed",endpoint:`/api/report/trial/chapter/${idx+1}`,
-  subsections,checks,validation_pass:checks.every(c=>c.ok),
+  subsections,checks,validation_pass:checks.every(c=>c.ok),exemplar_layout:exemplarLayoutForChapter(idx),
   gri_readiness:trial.gri_readiness,priority_gaps:trial.priority_gaps};
 }
 export function reportTrialAllChapters(records:GriRecord[]=[]){
@@ -163,13 +165,14 @@ export function reportTrialAllChapters(records:GriRecord[]=[]){
   {id:"quota_total_30000",ok:quota_total===TRIAL_QUOTA_WORDS,detail:`8章配額加總=${quota_total}`},
   {id:"all_validation_pass",ok:chapters.every(c=>c.validation_pass),detail:"每章驗收檢核全過"},
   {id:"produced_zero",ok:chapters.every(c=>c.produced_words===0),detail:"produced_words 全 0，骨架非全文"},
-  {id:"subsections_marked",ok:chapters.every(c=>c.subsections.every(s=>s.draft_skeleton.includes("【待補"))),detail:"全小節明標待補"}];
+  {id:"subsections_marked",ok:chapters.every(c=>c.subsections.every(s=>s.draft_skeleton.includes("【待補"))),detail:"全小節明標待補"},
+  {id:"exemplar_layout_only",ok:chapters.every(c=>c.exemplar_layout.layout_only&&!c.exemplar_layout.data_transfer&&c.exemplar_layout.patterns.length>=3),detail:"8章楷模版型對照齊、僅版型不移數據"}];
  return{status:"all_chapters_skeleton",quota_words:TRIAL_QUOTA_WORDS,quota_total,produced_words:0,
   skeleton_words:chapters.reduce((a,c)=>a+c.skeleton_words,0),
   note:"3萬字試產8章骨架補齊；佐證入帳後逐節生成，驗收後再擴28萬",
   deployment:"gate_ready_not_deployed",endpoint:"/api/report/trial/chapters",
   chapters:chapters.map(c=>({code:c.code,title:c.title,chapter:c.chapter,quota_words:c.quota_words,
    subsections:c.subsections.map(s=>({code:s.code,title:s.title,quota_words:s.quota_words,evidence_needed:s.evidence_needed})),
-   skeleton_words:c.skeleton_words,validation_pass:c.validation_pass})),
+   skeleton_words:c.skeleton_words,validation_pass:c.validation_pass,exemplar_layout:c.exemplar_layout})),
   checks,validation_pass:checks.every(c=>c.ok)};
 }
