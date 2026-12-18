@@ -1,7 +1,7 @@
 import type {OmniRecord} from "./schema";
 export interface Env{NOCODEBACKEND_API_URL?:string;NOCODEBACKEND_TABLE_NAME?:string;NOCODEBACKEND_API_KEY?:string;
  BLUECC_GRAPHQL_URL?:string;BLUECC_TOKEN_ID?:string;BLUECC_TOKEN_SECRET?:string;BLUECC_COMPANY_ID?:string;BLUECC_PROJECT_ID?:string;BLUECC_CORE_LIST_ID?:string;
- ENV?:string;STALE_DAYS_THRESHOLD?:string}
+ ENV?:string;STALE_DAYS_THRESHOLD?:string;INTEL_MODE?:string;INTEL_RSS_URLS?:string}
 /** Single-table adapter. Without credentials it is an in-memory mock — never calls production. */
 export class NoCodeBackend{
  private mem=new Map<string,OmniRecord>();

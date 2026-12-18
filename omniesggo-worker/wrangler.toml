@@ -14,3 +14,5 @@ BLUECC_CORE_LIST_ID = "your-core-list-id"
 # secrets（勿寫值）：NOCODEBACKEND_API_KEY / BLUECC_TOKEN_ID / BLUECC_TOKEN_SECRET
 [triggers]
 crons = ["0 */6 * * *"]
+# 商情自動抓取：預設 live 抓公開 RSS（免金鑰）；INTEL_MODE="mock" 改示範資料
+# INTEL_RSS_URLS="https://feed1,https://feed2" 可覆寫預設來源

@@ -2,6 +2,9 @@ import {OmniApiMatrix} from "./typebox_matrix";
 import {openApi} from "./openapi_matrix";
 import {badgeSvg} from "./esg_badge";
 import {scoreIntel} from "./intel_radar";
+import {fetchHotIntel} from "./intel_sources";
+import {lookupCompany} from "./company_lookup";
+import {runIntelCron} from "./intel_cron";
 import {cleanRecord,IntelSchema} from "./schema";
 import {hashLock} from "./crypto";
 import {NoCodeBackend,type Env} from "./nocodebackend";
@@ -21,6 +24,15 @@ export default{
    if(u.pathname==="/api/openapi.json") return json(openApi());
    if(u.pathname==="/api/badge.svg") return new Response(badgeSvg(Number(u.searchParams.get("score")??0),u.searchParams.get("root")??""),{headers:{"content-type":"image/svg+xml",...cors}});
    if(u.pathname==="/api/report/blueprint") return json(reportBlueprint());
+   // API-INT-23 子端點：自動抓取熱門 ESG 新聞/法規（公開 RSS，live/mock 明標）
+   if(u.pathname==="/api/intel/hot"&&req.method==="GET")
+     return json(await fetchHotIntel(env,{category:u.searchParams.get("category")??undefined,
+      limit:Number(u.searchParams.get("limit")??20)}));
+   // API-INT-23 子端點：公司名稱/官方網址 → 公司資料、過往事件、重要活動
+   if(u.pathname==="/api/intel/company"&&(req.method==="GET"||req.method==="POST")){
+     const q=u.searchParams.get("q")??(req.method==="POST"?((await req.json()) as {q?:string}).q??"":"");
+     if(!q.trim())return json({error:"q required: 公司名稱或官方網址"},400);
+     return json(await lookupCompany(q));}
    if(u.pathname==="/api/intel/scan"&&req.method==="POST"){
      const body=await req.json(); if(!Value.Check(IntelSchema,body)) return json({error:"invalid intel"},400);
      const item=(body as {item:Parameters<typeof scoreIntel>[0]&{title:string}}).item;
@@ -38,5 +50,9 @@ export default{
    return json({error:"not found",path:u.pathname},404);
   }catch(e){return json({error:e instanceof Error?e.message:String(e)},500);}
  },
- async scheduled(_e:unknown,_env:Env){/* intel cron: proposal-only, no external fetch without configured feeds */}
+ async scheduled(_e:unknown,env:Env){
+  // 每 6 小時自動抓熱門 ESG 新聞/法規；HIGH 派 CORE 看板（無金鑰時 mock，不外送）
+  const r=await runIntelCron(env);
+  for(const i of r.high.slice(0,10))await new BlueCc(env).pushCard("CORE",i.title);
+ }
 };
