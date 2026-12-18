@@ -17,6 +17,7 @@ import {tuneEntropyThreshold} from "./entropy_tuner";
 import {reportBlueprint,reportDraft} from "./report_generator";
 import {FIVE_T_CANON,FOUR_CAN_ONE_CANNOT,fiveTCheck} from "./five_t_canon";
 import {griReport,type GriRecord} from "./gri_engine";
+import {reportTrial30k,reportTrialFirstChapter,reportTrialSecondChapter,reportTrialChapter,reportTrialAllChapters} from "./report_trial_30k";
 import {verifySsotChain,type SsotRecord} from "./supabase_ssot";
 import {auditCapsule,verifyCapsule,type AuditCapsule} from "./audit_capsule";
 import {reconcile,type SyncRecord} from "./sync_engine";
@@ -56,6 +57,11 @@ export default{
    if(p==="/api/5t/check"&&m==="POST")return json(fiveTCheck(await body(req)));
    if(p==="/api/report/blueprint")return json(m==="POST"?reportDraft((await body(req)).records??[]):reportBlueprint());
    if(p==="/api/report/gri"&&m==="POST")return json(griReport((await body(req)).records??[] as GriRecord[]));
+   if(p==="/api/report/trial")return json(reportTrial30k(m==="POST"?(await body(req)).records??[]:[]));
+   if(p==="/api/report/trial/first-chapter")return json(reportTrialFirstChapter(m==="POST"?(await body(req)).records??[]:[]));
+   if(p==="/api/report/trial/second-chapter")return json(reportTrialSecondChapter(m==="POST"?(await body(req)).records??[]:[]));
+   if(p==="/api/report/trial/chapters")return json(reportTrialAllChapters(m==="POST"?(await body(req)).records??[]:[]));
+   const chm=p.match(/^\/api\/report\/trial\/chapter\/([1-8])$/);if(chm)return json(reportTrialChapter(Number(chm[1])-1,m==="POST"?(await body(req)).records??[]:[]));
    if(p==="/api/ssot/verify"&&m==="POST")return json(await verifySsotChain((await body(req)).records??[] as SsotRecord[]));
    if(p==="/api/audit/capsule"&&(m==="POST"||m==="GET")){
      const recs=m==="POST"?((await body(req)).records??[...store.values()]):[...store.values()];
