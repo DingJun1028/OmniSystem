@@ -1,0 +1,22 @@
+
+import worker from "../src/index";
+import {OmniApiMatrix} from "../src/typebox_matrix";
+import {canonical,hashLock,verifyHashLock} from "../src/crypto";
+import {merkleRoot} from "../src/merkle_canonical";
+import {cleanRecord} from "../src/schema";
+let n=0;const ok=(c:boolean,m:string)=>{if(!c)throw new Error(m);n++};
+ok(OmniApiMatrix.length===24,"matrix 24");
+ok(canonical({b:1,a:{d:2,c:3}})==='{"a":{"c":3,"d":2},"b":1}',"canonical");
+const rec=await hashLock({id:"r1",kind:"core",title:"t",payload:{evidence:"x"},created_at:"2026-12-18T00:00:00Z"});
+ok(await verifyHashLock({...rec}),"hash verify"); ok(Object.isFrozen(rec),"frozen");
+ok((await merkleRoot([rec,rec])).length===64,"merkle");
+ok(cleanRecord({...rec,dirty:1}).id==="r1","Value.Clean drops dirty");
+const call=(p:string,init?:RequestInit)=>worker.fetch(new Request("http://x"+p,init),{});
+ok((await (await call("/health")).json() as any).status==="ok","health");
+ok((await (await call("/api/sync/matrix")).json() as any).count===24,"matrix api");
+ok((await (await call("/api/openapi.json")).json() as any).openapi==="3.1.0","openapi");
+ok((await (await call("/api/badge.svg?score=8")).text()).includes("<svg"),"badge");
+const intel=await call("/api/intel/scan",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({item:{source_name:"smoke",source_url:"https://example.com",category:"REGULATION",title:"CBAM",summary:"CBAM 強制",published_at:"2026-12-18T08:00:00Z",related_standards:["CBAM"]}})});
+ok(intel.status===201,"intel 201"); const ij=await intel.json() as any;
+ok(ij.saved.mode==="mock"&&ij.card.mode==="mock","mock no production");
+console.log(`e2e_self_check PASS ${n} assertions`);

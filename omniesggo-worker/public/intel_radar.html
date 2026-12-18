@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#1e4e5f"><title>商情偵測雷達｜Omniesggo</title>
+<style>body{font-family:system-ui;background:#08181f;color:#e8f4f6;margin:0;padding:16px;max-width:960px;margin-inline:auto}
+.card{background:rgba(30,78,95,.45);backdrop-filter:blur(14px);border:1px solid #2C7A7B;border-radius:16px;padding:16px;margin:12px 0}
+a{color:#7fd1c8}nav{display:flex;gap:12px;flex-wrap:wrap}input,button,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #2C7A7B}
+input{flex:1;min-width:200px;background:#0d2733;color:#e8f4f6}button{background:#2C7A7B;color:#fff;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}.badge{border:1px solid #B7791F;color:#e8c87a;border-radius:99px;padding:1px 8px;font-size:.8em}
+small{color:#9fc6cc}.item{border-top:1px solid rgba(44,122,123,.5);padding:10px 0}
+@media(max-width:640px){nav{position:fixed;bottom:0;left:0;right:0;background:#1E4E5F;padding:12px;justify-content:space-around}body{padding-bottom:72px}}</style></head>
+<body><h1>商情偵測雷達</h1>
+<div class="card"><h2>🔥 熱門 ESG 新聞・法規（自動抓取）</h2>
+<div class="row"><select id="cat"><option value="">全部</option><option value="NEWS">新聞</option><option value="REGULATION">法規</option></select>
+<button id="refresh">重新抓取</button><span id="mode" class="badge">載入中…</span></div>
+<div id="hot"><small>自動抓取公開 RSS 中…</small></div></div>
+<div class="card"><h2>🏢 公司查詢</h2>
+<div class="row"><input id="q" placeholder="輸入公司名稱或官方網址，如：台積電 或 https://www.tsmc.com">
+<button id="lookup">查詢</button></div>
+<div id="company"><small>調出公司資料、過往事件與重要活動；資料來自官方網站與公開新聞，附來源連結查證。</small></div></div>
+<nav><a href="./index.html">控制台</a><a href="./intel_radar.html">商情雷達</a><a href="./report_preview.html">報告書</a></nav>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const itemHtml=i=>`<div class="item"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+ <span class="badge">${esc(i.risk)} ${esc(i.score)}</span><br><small>${esc(i.source_name)}・${esc((i.published_at||"").slice(0,10))}・${esc(i.category)}</small>
+ ${i.summary?`<div><small>${esc(i.summary.slice(0,160))}</small></div>`:""}</div>`;
+async function loadHot(){const cat=document.getElementById("cat").value;
+ document.getElementById("hot").innerHTML="<small>抓取中…</small>";
+ try{const r=await(await fetch("/api/intel/hot?limit=20"+(cat?"&category="+cat:""))).json();
+  document.getElementById("mode").textContent=r.mode==="live"?"live 公開 RSS":"mock 示範";
+  document.getElementById("hot").innerHTML=(r.items.map(itemHtml).join("")||"<small>暫無項目</small>")
+   +(r.errors?.length?`<div><small>部分來源失敗：${esc(r.errors.join("；"))}</small></div>`:"")
+   +`<div><small>${esc(r.note||"")}</small></div>`;
+ }catch(e){document.getElementById("hot").innerHTML="<small>抓取失敗（Worker 未啟動？本地請 npx wrangler dev）</small>";}}
+async function lookup(){const q=document.getElementById("q").value.trim();if(!q)return;
+ const box=document.getElementById("company");box.innerHTML="<small>查詢中…</small>";
+ try{const r=await(await fetch("/api/intel/company?q="+encodeURIComponent(q))).json();
+  if(r.error){box.innerHTML="<small>"+esc(r.error)+"</small>";return;}
+  const p=r.profile;
+  box.innerHTML=`<h3>公司資料</h3><div>${esc(p.name||"（未取得名稱）")}</div>
+   ${p.official_url?`<div><a href="${esc(p.official_url)}" target="_blank" rel="noopener">${esc(p.official_url)}</a></div>`:""}
+   ${p.description?`<div><small>${esc(p.description)}</small></div>`:"<div><small>官方簡介未取得（輸入官方網址可補齊）</small></div>"}
+   ${p.activity_links?.length?`<h3>官網活動/永續連結</h3>`+p.activity_links.map(l=>`<div class="item"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a></div>`).join(""):""}
+   <h3>重要活動</h3>${r.important_activities.map(itemHtml).join("")||"<small>暫無</small>"}
+   <h3>過往事件</h3>${r.past_events.map(itemHtml).join("")||"<small>暫無</small>"}
+   ${r.errors?.length?`<div><small>${esc(r.errors.join("；"))}</small></div>`:""}<div><small>${esc(r.note)}</small></div>`;
+ }catch(e){box.innerHTML="<small>查詢失敗（Worker 未啟動？）</small>";}}
+document.getElementById("refresh").onclick=loadHot;
+document.getElementById("cat").onchange=loadHot;
+document.getElementById("lookup").onclick=lookup;
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")lookup();});
+loadHot();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
