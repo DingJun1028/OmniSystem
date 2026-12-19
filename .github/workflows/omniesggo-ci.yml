@@ -51,4 +51,4 @@ jobs:
         run: npx wrangler deploy
       - name: 線上 smoke
         if: steps.guard.outputs.ready == 'true'
-        run: ./tests/smoke_test.sh https://omniesggo-worker.dingjunhong1028.workers.dev
+        run: bash ./tests/smoke_test.sh https://omniesggo-worker.dingjunhong1028.workers.dev
