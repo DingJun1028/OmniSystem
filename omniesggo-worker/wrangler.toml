@@ -25,3 +25,10 @@ directory = "public"
 crons = ["0 */6 * * *"]
 # 商情自動抓取：預設 live 抓公開 RSS（免金鑰）；INTEL_MODE="mock" 改示範資料
 # INTEL_RSS_URLS="https://feed1,https://feed2" 可覆寫預設來源
+
+# OIDC 試點（2026-12-19 核准；免費唯讀、不得計費、超額即停）：
+# Blue/Groq/Gemini 維持 secret 門；部署須 keep_bindings 保留 Blue secret。
+[[federated_credentials]]
+binding = "GCP_OIDC"
+provider = "gcp"
+workload_identity_provider = "projects/950159032447/locations/global/workloadIdentityPools/workers/providers/cloudflare"

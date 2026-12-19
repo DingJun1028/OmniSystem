@@ -42,6 +42,7 @@ const cors={"access-control-allow-origin":"*","access-control-allow-methods":"GE
 const json=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{"content-type":"application/json",...cors}});
 // mock 記憶店（Worker 實例生命週期內；live SSOT 待裁決/核准後接 Supabase）
 const store=new Map<string,OmniRecord>();
+let oidcLast=0; // OIDC 試點限流：同 isolate 60 秒最多 1 次，429 硬停不重試
 async function body(req:Request):Promise<any>{try{return await req.json();}catch{return{};}}
 export default{
  async fetch(req:Request,env:Env):Promise<Response>{
@@ -50,6 +51,14 @@ export default{
    if(m==="OPTIONS")return new Response(null,{headers:cors});
    if(p==="/health")return json({status:"ok",system:"Omniesggo 萬能永續系統",version:"1.0.0",
     mode:env.NOCODEBACKEND_API_KEY?"live-capable":"mock",matrix:OmniApiMatrix.length,records:store.size});
+   if(p==="/api/oidc/gcp-check"&&m==="GET"){
+     if(!env.GCP_OIDC)return json({error:"GCP_OIDC binding not configured",mode:"not-deployed"},503);
+     const now=Date.now(); if(now-oidcLast<60000)return json({error:"rate-limited: 60s cooldown, stop",mode:"stopped"},429);
+     oidcLast=now;
+     const r=await env.GCP_OIDC.fetch("https://cloudresourcemanager.googleapis.com/v1/projects/esg-sunshine");
+     if(r.status===429)return json({error:"upstream 429: hard stop, no retry",status:429},429);
+     const d:any=await r.json().catch(()=>({}));
+     return json({status:r.status,ok:r.ok,projectId:d.projectId??null,name:d.name??null,billing:"free-read-only, no new resources"},r.ok?200:502);}
    if(p==="/api/sync/matrix")return json({count:OmniApiMatrix.length,matrix:OmniApiMatrix});
    if(p==="/api/openapi.json")return json(openApi());
    if(p==="/api/badge.svg")return new Response(badgeSvg(Number(u.searchParams.get("score")??0),u.searchParams.get("root")??""),
