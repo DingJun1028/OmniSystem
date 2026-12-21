@@ -21,7 +21,7 @@
    「全面自動部署」裁決，push／合併至 `main` 後，CI `check`
    （typecheck＋test）通過且部署 secrets 已設定時，會自動部署
    workers.dev 原型，無獨立部署核准步（合併核准即觸發點）；
-   secrets 未設定時 deploy job 明確 skip、不假裝成功，PR 只檢查
+   secrets 未設定時 deploy job 本身仍會執行，guard step 警告後 skip 後續部署 steps（job 成功≠已部署）、不假裝成功，PR 只檢查
    不部署。此自動化僅限 workers.dev 原型；production 部署、
    production migration、對外寄送與 PR 合併仍逐項核准。
 5. **密鑰**：只走安全路徑、由 DingJun 親手設定；本檔不含任何
@@ -33,7 +33,7 @@
 |---|---|---|
 | 執行層 | Cloudflare Worker + TypeScript + TypeBox（AOT 驗證） | `src/index.ts` 路由入口、`src/schema.ts`、`src/typebox_matrix.ts`；不用 Zod |
 | 看板層 | Blue.cc 四欄 ROOT／CORE／PEAK／ENTROPY 派工 | `src/bluecc.ts`、`src/bluecc_automation.ts`；mock/live 明標 |
-| 資料層 | 紀錄、雜湊鏈與佐證留痕 | 正典目標：Supabase 為 SSOT、NoCodeBackend 僅選配 adapter（裁決，非現況）；現行路徑：`/api/core/records` 走 isolate-local in-memory store＋每次呼叫 `NoCodeBackend.upsert`（env 設定時寫 live storage）；`src/supabase_ssot.ts` 為介面＋mock、自述未連 production，Supabase 尚未連通 |
+| 資料層 | 紀錄、雜湊鏈與佐證留痕 | 正典目標：Supabase 為 SSOT、NoCodeBackend 僅選配 adapter（裁決，非現況）；現行路徑：`/api/core/records` 走 isolate-local in-memory store＋每次呼叫 `NoCodeBackend.upsert`（`live` 需 URL＋API key 且 URL 不含 `your-` placeholder 才寫 live storage 並回 `mode:"live"`；否則回 `mode:"mock"`、只寫 isolate-local memory）；`src/supabase_ssot.ts` 為介面＋mock、自述未連 production，Supabase 尚未連通 |
 
 輔助機制：5T 正典（`src/five_t_canon.ts`）、canonical JSON
 SHA-256 hash_lock＋freeze、Merkle 對帳（`src/merkle_canonical.ts`、
