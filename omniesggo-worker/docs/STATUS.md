@@ -37,15 +37,17 @@
 ## 線上原型（實查 2026-12-21 23:03 Asia/Taipei）
 
 - `GET /health` 200：v1.0.0、mode=mock、matrix=24、records=0。
-- `GET /api/peak/board` 200：mode=live，Blue 四欄
-  ROOT／CORE／PEAK／ENTROPY 計數皆 0。
+- `GET /api/peak/board` 200：mode=live，四欄 ROOT／CORE／PEAK／ENTROPY
+  計數皆 0。此計數為 Worker in-memory store 的 endpoint-local counts，
+  不是 Blue 卡片數，也不是 Blue 欄位為空的證據。
 - mock 原型，非 production；整體 mode=mock 與看板 mode=live 並存，
   不得宣稱已上正式環境。
 - Cron 推卡維持 off（紀錄：2026-12-19 Blue live 部署時設定）。
 
 ## 正典口徑（紀錄，2026-12-18 裁決）
 
-- Supabase 為 SSOT；Blue 取代 Aitable；NoCodeBackend 僅選配 adapter。
+- Supabase 為 SSOT；Blue 取代 Aitable，惟須先盤點既有整合，
+  Aitable 退役不直接刪除；NoCodeBackend 僅選配 adapter。
 - 5T 兩種用字並列、待專家會議，不自行統一。
 - P0-A 現有填寫為測試資料，非企業事實；30,000 字試產
   produced_words=0，未定稿、未發布。正式填答待 DingJun／企業。
