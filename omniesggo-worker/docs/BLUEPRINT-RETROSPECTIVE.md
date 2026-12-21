@@ -4,11 +4,12 @@
 > 不是逐字複製原文，也不是新的規格來源；與正典／現行裁決衝突時，
 > 一律以正典與 DingJun 裁決為準，本檔不得用來改回舊主張。
 > 日期：2026-12-22（Asia/Taipei）。基底：OmniSystem `main` `a40fb0c`。
-> 現況口徑：mock 原型、非 production；部署逐項核准。
+> 現況口徑：mock 原型、非 production；自動部署僅限 workers.dev 原型（見下），
+> 其餘部署逐項核准。
 
 ## 五項衝突的正典裁決（先讀）
 
-1. **資料層 SSOT**：Supabase 為 SSOT；NoCodeBackend 僅選配 adapter，
+1. **資料層 SSOT（正典裁決，非現行連通狀態）**：Supabase 為 SSOT 目標；NoCodeBackend 僅選配 adapter，
    禁止改回單表 NoCodeBackend 為 SSOT。Blue 取代 Aitable（既有整合
    盤點後退場、不直接刪除）。
 2. **5T 用字**：正典為真 Traceable／善 Transparent／美 Tangible／
@@ -16,8 +17,13 @@
    待專家會議，不自行統一。
 3. **報告書字數**：30,000 字試產先行，現況 `produced_words=0`、
    未定稿未發布；28 萬字僅配額藍圖，非已產出全文。
-4. **部署狀態**：mock 原型、非 production；部署、production
-   migration、對外寄送與 PR 合併皆逐項核准。
+4. **部署狀態**：mock 原型、非 production。依 DingJun 2026-12-18
+   「全面自動部署」裁決，push／合併至 `main` 後，CI `check`
+   （typecheck＋test）通過且部署 secrets 已設定時，會自動部署
+   workers.dev 原型，無獨立部署核准步（合併核准即觸發點）；
+   secrets 未設定時 deploy job 明確 skip、不假裝成功，PR 只檢查
+   不部署。此自動化僅限 workers.dev 原型；production 部署、
+   production migration、對外寄送與 PR 合併仍逐項核准。
 5. **密鑰**：只走安全路徑、由 DingJun 親手設定；本檔不含任何
    密鑰值，也不含設定密鑰的指令。
 
@@ -27,7 +33,7 @@
 |---|---|---|
 | 執行層 | Cloudflare Worker + TypeScript + TypeBox（AOT 驗證） | `src/index.ts` 路由入口、`src/schema.ts`、`src/typebox_matrix.ts`；不用 Zod |
 | 看板層 | Blue.cc 四欄 ROOT／CORE／PEAK／ENTROPY 派工 | `src/bluecc.ts`、`src/bluecc_automation.ts`；mock/live 明標 |
-| 資料層 | 紀錄、雜湊鏈與佐證留痕 | 正典裁決後以 Supabase 為 SSOT（`src/supabase_ssot.ts`）；`src/nocodebackend.ts` 僅選配 adapter |
+| 資料層 | 紀錄、雜湊鏈與佐證留痕 | 正典目標：Supabase 為 SSOT、NoCodeBackend 僅選配 adapter（裁決，非現況）；現行路徑：`/api/core/records` 走 isolate-local in-memory store＋每次呼叫 `NoCodeBackend.upsert`（env 設定時寫 live storage）；`src/supabase_ssot.ts` 為介面＋mock、自述未連 production，Supabase 尚未連通 |
 
 輔助機制：5T 正典（`src/five_t_canon.ts`）、canonical JSON
 SHA-256 hash_lock＋freeze、Merkle 對帳（`src/merkle_canonical.ts`、
