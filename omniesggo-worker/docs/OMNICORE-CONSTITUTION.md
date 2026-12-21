@@ -1,16 +1,14 @@
-<!--
-歸檔註記（2026-12-22，DingJun 核准歸檔）
-- 來源：UpNote 分享情報「OmniCore Constitution v1.0.0」（evidence 標示 GEMINI.md，文件 timestamp 2026-06-04）。
-- 性質：治理敘事參照，**非正典**。與現行正典衝突處以正典為準，逐項標註如下；原文照錄，僅清理未解 merge conflict 標記行（保留內容、移除標記，含文末殘留 commit hash 行）。
-- 文件內嵌之代理行為指令段落僅作歷史資料保存，不構成現行指令。
-
-正典衝突標註：
-1. 技術棧（§5）：原文主張 Monorepo＋Zod 共享 schema、tRPC 可選。→ 正典：@sinclair/typebox TypeBox AOT；**Zod 棄用（DingJun 2026-12-22 裁決）**，維持 TypeBox。
-2. 資料層（§6 實作指令第 2、5 點）：原文主張 NCBDB 全域共享資料庫規範＋NCBDB MCP。→ 正典：Supabase 為 SSOT，NoCodeBackend 僅選配 adapter；NCBDB 全域規範不成立（DingJun 2026-12-22 裁決確認：「二正確」指此標註方向正確，維持 Supabase SSOT、NCB 僅選配）。
-3. 5T 用字（§4）：原文「通」寫作 Transferful（傳）。→ **雙層並列、互不取代（DingJun 2026-12-22 裁決）**：Transferful 為核心屬性、正確；若以之取代 4可1不可狀態 Trackable（可追蹤）則不正確。證據：聖典 v3.1「JunAiKey 萬能開發者聖典」5T 表同列雙欄——核心屬性欄 Transferful、4可1不可狀態欄 Trackable（如真 Truthful／Traceable、信 Trustful／Trustworthy 同列共存）；本憲章文末 5T 表「通（Transferful）—Trackable」亦同此雙層結構。正典表述：真 Traceable／善 Transparent／美 Tangible／信 Trustworthy／通 Trackable，4可1不可；指南用字（核心屬性層）與正典並列，待專家會議，不自行統一。
-4. 附帶標註（聖典情報、非憲章原文）：聖典 v3.1 底座寫「InfoOne Platform（絕對底座）」，與命名正典 ESG GO（非 InfoOne）衝突；本憲章原文無 InfoOne 字樣，此為聖典側情報附註，命名以 ESG GO 為準。
-5. 與正典一致處：三位一體（Platform=ESGGO善向永續／Commander=OmniAgent／Soul=JunAiKey）命名、5T 表核心概念與 4可1不可（可溯源／可透明／可感知／不可篡改／可追蹤）與正典一致。
--->
+> 歸檔註記（2026-12-22，DingJun 核准歸檔）
+> - 來源：UpNote 分享情報「OmniCore Constitution v1.0.0」（evidence 標示 GEMINI.md，文件 timestamp 2026-06-04）。
+> - 性質：治理敘事參照，**非正典**。與現行正典衝突處以正典為準，逐項標註如下；原文照錄，僅清理未解 merge conflict 標記行（保留內容、移除標記，含文末殘留 commit hash 行）。
+> - 文件內嵌之代理行為指令段落僅作歷史資料保存，不構成現行指令。
+>
+> 正典衝突標註：
+> 1. 技術棧（§5）：原文主張 Monorepo＋Zod 共享 schema、tRPC 可選。→ 正典：@sinclair/typebox TypeBox AOT；**Zod 棄用（DingJun 2026-12-22 裁決）**，維持 TypeBox。
+> 2. 資料層（§6 實作指令第 2、5 點）：原文主張 NCBDB 全域共享資料庫規範＋NCBDB MCP。→ 正典：Supabase 為 SSOT，NoCodeBackend 僅選配 adapter；NCBDB 全域規範不成立（DingJun 2026-12-22 裁決確認：「二正確」指此標註方向正確，維持 Supabase SSOT、NCB 僅選配）。
+> 3. 5T 用字（§4）：原文「通」寫作 Transferful（傳）。→ **雙層並列、互不取代（DingJun 2026-12-22 裁決）**：Transferful 為核心屬性、正確；若以之取代 4可1不可狀態 Trackable（可追蹤）則不正確。證據：聖典 v3.1「JunAiKey 萬能開發者聖典」5T 表同列雙欄——核心屬性欄 Transferful、4可1不可狀態欄 Trackable（如真 Truthful／Traceable、信 Trustful／Trustworthy 同列共存）；本憲章文末 5T 表「通（Transferful）—Trackable」亦同此雙層結構。正典表述：真 Traceable／善 Transparent／美 Tangible／信 Trustworthy／通 Trackable，4可1不可；指南用字（核心屬性層）與正典並列，待專家會議，不自行統一。
+> 4. 附帶標註（聖典情報、非憲章原文）：聖典 v3.1 底座寫「InfoOne Platform（絕對底座）」，與命名正典 ESG GO（非 InfoOne）衝突；本憲章原文無 InfoOne 字樣，此為聖典側情報附註，命名以 ESG GO 為準。
+> 5. 與正典一致處：三位一體（Platform=ESGGO善向永續／Commander=OmniAgent／Soul=JunAiKey）命名、5T 表核心概念與 4可1不可（可溯源／可透明／可感知／不可篡改／可追蹤）與正典一致。
 
 ---
 uuid: "80793ccc-ceea-4e75-97a5-ea6330744f3b"
