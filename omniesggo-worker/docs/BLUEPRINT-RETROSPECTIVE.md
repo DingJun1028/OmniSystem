@@ -72,11 +72,13 @@ SHA-256 hash_lock＋freeze、Merkle 對帳（`src/merkle_canonical.ts`、
 共 91 路徑；`src/` 39 檔＝藍圖 32 檔＋正典增補 7 檔；
 `public/` 7 檔、`tests/` 8 檔、`docs/` 22 檔（本檔加入後 23）。
 
-正典增補 7 檔（正典裁決／超集增補，非藍圖原列）：
-`five_t_canon.ts`（5T 正典）、`supabase_ssot.ts`（Supabase SSOT）、
-`typebox_matrix.ts`（24 端點矩陣登記）、`openapi_matrix.ts`
-（OpenAPI 3.1 匯出）、`report_trial_30k.ts`（3 萬字試產）、
-`exemplar_layout.ts`（楷模版型）、`intel_sources.ts`（商情來源登記）。
+正典增補 7 檔（正典裁決／超集增補，非藍圖原列；2026-12-22 以
+main 樹狀清單實查核對）：`supabase_ssot.ts`（Supabase SSOT）、
+`five_t_canon.ts`（5T 正典）、`report_trial_30k.ts`（3 萬字試產）、
+`gri_engine.ts`（GRI 引擎）、`exemplar_layout.ts`（楷模版型）、
+`company_lookup.ts`（公司查詢）、`intel_sources.ts`（商情來源登記）。
+（`typebox_matrix.ts`、`openapi_matrix.ts` 為藍圖原列 32 檔之內，
+非增補。）
 
 `src/` 39 檔全清單：`audit_capsule.ts`、`bluecc.ts`、
 `bluecc_automation.ts`、`cold_start_wizard.ts`、`company_lookup.ts`、
